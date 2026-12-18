@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Icon Fit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:840px;padding:clamp(20px,5vw,46px) max(18px,env(safe-area-inset-left),env(safe-area-inset-right)) 46px;background:#10111a;color:#f7f5ff;font:16px/1.5 system-ui;color-scheme:dark}
+h1{font-size:clamp(38px,7vw,60px);letter-spacing:-.06em;margin:8px 0;line-height:1.15}
+p{max-width:56ch;color:#c4c3d6;margin:12px 0 24px}
+header{color:var(--accent);font:bold 12px monospace;letter-spacing:.14em}
+section{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+article{flex:1;padding:18px;background:#1b1d2c;border-radius:18px;border:1px solid #323545}
+button,a{font:inherit;font-weight:700;display:inline-block;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;color:#10111a;background:var(--accent);text-decoration:none}
+button+button{color:white;background:#303247}
+small{color:#bdbed1}
+[hidden]{display:none!important}
+:root{--accent:#c6acff}
+article{text-align:center;min-width:0;padding:14px 5px}
+canvas{width:80%;max-width:150px;height:auto;display:block;margin:8px auto 16px}
+#round{border-radius:50%}
+#soft{border-radius:23%}
+label{display:block;font-weight:600}
+input{vertical-align:middle;max-width:100%;accent-color:var(--accent)}
+input[type=file]{width:100%;margin-top:8px;background:#242638;padding:12px;border-radius:12px}
+input::file-selector-button{padding:8px 12px;font:inherit;margin-right:12px}
+input[type=range]{width:55%;height:36px}
+input[type=color]{width:46px;height:36px}
+#controls{align-items:center;justify-content:space-between}
+#controls label:first-child{flex:1;min-width:235px}
+</style>
+<header>02 / APP ARTWORK</header>
+<h1>Icon Fit</h1>
+<p>Preview your icon under three masks. The original image stays on this device.</p>
+<label>Choose artwork<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div id="error" role="alert"></div>
+<section>
+<article><canvas id="plain" width="512" height="512"></canvas>Square</article>
+<article><canvas id="soft" width="512" height="512"></canvas>Rounded</article>
+<article><canvas id="round" width="512" height="512"></canvas>Circle</article>
+</section>
+<section id="controls">
+<label>Scale <input id="scale" type="range" min="30" max="150" value="85"> <output for="scale" id="percent"></output></label>
+<label>Background <input id="color" type="color" value="#36245e"></label>
+</section>
+<section id="downloads"></section>
+<small>Exports are opaque square PNGs. The device applies its own mask.</small>
+<script>
+const $ = id => document.getElementById(id)
+const demo = document.createElement('canvas')
+demo.width = demo.height = 512
+const ctx = demo.getContext('2d')
+ctx.translate(256,256)
+ctx.rotate(-0.24)
+for (let i = 0; i < 4; i++) {
+  ctx.rotate(Math.PI/2)
+  ctx.fillStyle = ['#faffad','#dcff5d','#baa0ff','#fdfaff'][i]
+  ctx.beginPath()
+  ctx.roundRect(12,-76,220,152,76)
+  ctx.fill()
+}
+let artwork = demo
+function draw(canvas) {
+  const c = canvas.getContext('2d')
+  const size = canvas.width
+  const ratio = size * Number($('scale').value) / 100 / Math.max(artwork.width,artwork.height)
+  const w = artwork.width * ratio, h = artwork.height * ratio
+  c.fillStyle = $('color').value
+  c.fillRect(0,0,size,size)
+  c.imageSmoothingQuality = 'high'
+  c.drawImage(artwork,(size-w)/2,(size-h)/2,w,h)
+}
+function refresh() {
+  $('percent').value = $('scale').value + '%'
+  document.querySelectorAll('canvas').forEach(draw)
+}
+$('scale').oninput = $('color').oninput = refresh
+$('file').onchange = async event => {
+  const file = event.target.files[0]
+  if (!file) return
+  $('error').textContent = ''
+  try {
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 12000000) throw Error()
+    const image = await createImageBitmap(file)
+    if (file !== $('file').files[0]) return image.close()
+    artwork.close?.()
+    artwork = image
+    refresh()
+  } catch {
+    if (file === $('file').files[0]) $('error').textContent = 'Choose a valid PNG, JPG or WebP up to 12 MB. The previous preview is unchanged.'
+  }
+}
+for (const size of [180,192,512]) {
+  const button = document.createElement('button')
+  button.textContent = size + ' px ↓'
+  button.onclick = () => {
+    const out = document.createElement('canvas')
+    out.width = out.height = size
+    draw(out)
+    const a = document.createElement('a')
+    a.download = 'icon-' + size + '.png'
+    a.href = out.toDataURL()
+    a.click()
+  }
+  $('downloads').append(button)
+}
+refresh()
+</script>
+</html>
