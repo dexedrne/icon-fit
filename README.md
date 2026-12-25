@@ -13,6 +13,10 @@ Pick a PNG, JPG or WebP up to 12 MB, set the scale and background, and download
 
 Every download is a square PNG. Transparent parts get your background color. The masks are only previews, so check the icon on your phone before you ship it.
 
-## Changing it
+## Change it
 
-Everything is in [index.html](index.html). `node --test` checks the export buttons. By hand, a rectangular image at 65% should stay centered in all three previews, and an unreadable file should leave your last good preview in place.
+Everything is in [index.html](index.html). Try your version by hand: a rectangular image at 65% should stay centered in all three previews, and an unreadable file should leave your last good preview in place.
+
+Tests for the export buttons: `node --test`.
+
+More tools for mobile web games: [dexedrne.github.io/tools](https://dexedrne.github.io/tools/#mobile)
