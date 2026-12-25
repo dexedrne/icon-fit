@@ -20,3 +20,5 @@ Everything is in [index.html](index.html). Try your version by hand: a rectangul
 Tests for the export buttons: `node --test`.
 
 More tools for mobile web games: [dexedrne.github.io/tools](https://dexedrne.github.io/tools/#mobile)
+
+MIT, see [LICENSE](LICENSE).
